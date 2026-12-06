@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% load trl_extras %}
+{% block title %}{{ application.reference_no }}{% endblock %}
+
+{% block content %}
+
+<style>
+  .trl-clickable { cursor: pointer; }
+</style>
+
+<!-- ===================== Page heading ===================== -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-semibold mb-1" style="font-family:var(--font-display);">
+      <span class="font-monospace">{{ application.reference_no }}</span>
+      &middot; {{ application.technology_name }}
+    </h1>
+    <p class="text-muted mb-0">
+      {{ application.applicant.name }} &mdash; {{ application.get_medtech_type_display }}
+    </p>
+  </div>
+
+  <a href="{% url 'dashboard:applications' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
+   class="btn btn-outline-secondary">
+    &larr; Back to Applications
+</a>
+</div>
+
+<div class="row g-3">
+
+  <div class="col-lg-8">
+
+    <!-- ---------- TRL Progress ---------- -->
+   
+    <!-- ---------- Application Details ---------- -->
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">
+        Application Details
+      </div>
+
+      <div class="card-body">
+
+        <!-- 1. APPLICATION INFORMATION -->
+        <h6 class="fw-semibold text-primary border-bottom pb-2 mb-3">
+          Application Information
+        </h6>
+
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Reference No.</dt>
+          <dd class="col-sm-8">{{ application.reference_no|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Applicant</dt>
+          <dd class="col-sm-8">{{ application.applicant|default:"—" }}</dd>
+
+          <dt class="col-sm-4">MedTech Type</dt>
+          <dd class="col-sm-8">{{ application.get_medtech_type_display|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Technology Name</dt>
+          <dd class="col-sm-8">{{ application.technology_name|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Date Received</dt>
+          <dd class="col-sm-8">{{ application.date_received|date:"d M Y"|default:"—" }}</dd>
+        </dl>
+
+        <!-- 2. TECHNOLOGY & REGULATORY INFORMATION -->
+        <h6 class="fw-semibold text-primary border-bottom pb-2 mb-3">
+          Technology &amp; Regulatory Information
+        </h6>
+
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Risk Classification</dt>
+          <dd class="col-sm-8">{{ application.get_risk_classification_display|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Device Category</dt>
+          <dd class="col-sm-8">{{ application.get_device_category_display|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Innovation Stage</dt>
+          <dd class="col-sm-8">{{ application.get_innovation_stage_display|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Test License Received</dt>
+          <dd class="col-sm-8">
+            {% if application.test_license_received == True %}
+              Yes
+            {% elif application.test_license_received == False %}
+              No
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-4">Intended Use</dt>
+          <dd class="col-sm-8">{{ application.intended_use_statement|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Use Environment</dt>
+          <dd class="col-sm-8">{{ application.use_environment|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Target Population</dt>
+          <dd class="col-sm-8">{{ application.target_population|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Area of Application</dt>
+          <dd class="col-sm-8">{{ application.area_of_application|default:"—" }}</dd>
+        </dl>
+
+        <!-- 3. SUPPORT & REQUIREMENTS -->
+        <h6 class="fw-semibold text-primary border-bottom pb-2 mb-3">
+          Support &amp; Requirements
+        </h6>
+
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Support Category</dt>
+          <dd class="col-sm-8">{{ application.get_support_category_display|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Support Requested</dt>
+          <dd class="col-sm-8">{{ application.support_type_requested|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Summary</dt>
+          <dd class="col-sm-8">{{ application.query_text|default:"—"|safe }}</dd>
+        </dl>
+
+        <!-- 4. STATUS & CLOSURE INFORMATION -->
+        <h6 class="fw-semibold text-primary border-bottom pb-2 mb-3">
+          Status &amp; Closure Information
+        </h6>
+
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Application Status</dt>
+          <dd class="col-sm-8">
+            <span class="badge text-bg-secondary">{{ application.get_status_display }}</span>
+          </dd>
+
+          <dt class="col-sm-4">Tentative Close Date</dt>
+          <dd class="col-sm-8">{{ application.tentative_date|date:"d M Y"|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Reason for Closure</dt>
+          <dd class="col-sm-8">{{ application.final_status_notes|default:"—" }}</dd>
+
+          <dt class="col-sm-4">Closure Date</dt>
+          <dd class="col-sm-8">{{ application.closure_date|date:"d M Y"|default:"—" }}</dd>
+        </dl>
+
+      </div>
+    </div>
+
+    <!-- ---------- TAC meetings ---------- -->
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">TAC meetings</div>
+
+      <ul class="list-group list-group-flush">
+        {% for m in application.tac_meetings.all %}
+          <li class="list-group-item">
+            <strong>{{ m.meeting_date|date:"d M Y"|default:"Date TBD" }}</strong>
+            &mdash; {{ m.meeting_ref_no|default:"" }}<br>
+            <div class="text-muted">
+              {{ m.final_tac_response|default:m.first_meeting_outcome|default:"No outcome recorded yet."|safe }}
+            </div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No TAC meetings recorded.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+
+  </div>
+
+
+  <!-- =====================================================================
+       RIGHT COLUMN
+       ===================================================================== -->
+<div class="col-lg-4">
+
+  <!-- ---------- Follow-up Call Details ---------- -->
+  <!-- <div class="card mb-3">
+    <div class="card-header bg-white fw-semibold">Follow-up Call Details</div>
+    <div class="card-body">
+      <dl class="row mb-0 small">
+        <dt class="col-sm-6">Need to Call</dt>
+        <dd class="col-sm-6">
+          {% if application.need_to_call is True %}
+            <span class="badge text-bg-success">Yes</span>
+          {% elif application.need_to_call is False %}
+            <span class="badge text-bg-danger">No</span>
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Date of Interaction</dt>
+        <dd class="col-sm-6">
+          {% if application.date_of_interaction %}
+            {{ application.date_of_interaction|date:"d M Y" }}
+          {% else %}
+            {{ application.interaction_status_text|default:"—" }}
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Current Stage of Technology</dt>
+        <dd class="col-sm-6">{{ application.current_technology_stage|default:"—"|linebreaksbr }}</dd>
+
+        <dt class="col-sm-6">Asked Support Given</dt>
+        <dd class="col-sm-6">
+          {% if application.support_given is True %}
+            <span class="badge text-bg-success">Yes</span>
+          {% elif application.support_given is False %}
+            <span class="badge text-bg-danger">No</span>
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Still Working on Technology</dt>
+        <dd class="col-sm-6">
+          {% if application.still_working_on_technology is True %}
+            <span class="badge text-bg-success">Yes</span>
+          {% elif application.still_working_on_technology is False %}
+            <span class="badge text-bg-danger">No</span>
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Requires MedTech Mitra Support</dt>
+        <dd class="col-sm-6">
+          {% if application.requires_support is True %}
+            <span class="badge text-bg-success">Yes</span>
+          {% elif application.requires_support is False %}
+            <span class="badge text-bg-danger">No</span>
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Informed They Can Come Back</dt>
+        <dd class="col-sm-6">
+          {% if application.informed_can_come_back is True %}
+            <span class="badge text-bg-success">Yes</span>
+          {% elif application.informed_can_come_back is False %}
+            <span class="badge text-bg-danger">No</span>
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-6">Kind of Support Required</dt>
+        <dd class="col-sm-6">{{ application.kind_of_support_required|default:"—" }}</dd>
+
+        <dt class="col-sm-6">Closure Reason / Remarks</dt>
+        <dd class="col-sm-6 mb-0">{{ application.closure_remarks|default:"—"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+  </div> -->
+
+  <!-- ---------- Initial TRL ---------- -->
+  <!-- <div class="card mb-3">
+    <div class="card-header bg-white fw-semibold">Initial TRL</div>
+    <div class="card-body">{{ application.initial_trl|default:"—" }}</div>
+  </div> -->
+
+  <!-- ---------- Current TRL ---------- -->
+  <!-- <div class="card mb-3">
+    <div class="card-header bg-white fw-semibold">Current TRL</div>
+    <div class="card-body">{{ application.current_trl|default:"—" }}</div>
+  </div> -->
+
+  <!-- ---------- Support Requested ---------- -->
+  <div class="card mb-3">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+      <span>Support Requested</span>
+      <span class="badge text-bg-primary">{{ application.application_supports.all|length }}</span>
+    </div>
+
+    <div class="card-body">
+      {% for support in application.application_supports.all %}
+        <div class="border-bottom pb-3 mb-3">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <strong class="small">{{ support.support_option.name|default:"Support option" }}</strong>
+
+            {% if support.status == "pending" %}
+              <span class="badge text-bg-secondary">Pending</span>
+            {% elif support.status == "in_progress" %}
+              <span class="badge text-bg-warning">In Progress</span>
+            {% elif support.status == "completed" %}
+              <span class="badge text-bg-success">Completed</span>
+            {% else %}
+              <span class="badge text-bg-light text-dark">{{ support.get_status_display|default:support.status|default:"—" }}</span>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No support requested.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+    <!-- ---------- Quantifiable Deliverables ---------- -->
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Quantifiable Deliverables</span>
+        <span class="badge text-bg-primary">{{ application.quantifiable_deliverables.all|length }}</span>
+      </div>
+
+      <div class="card-body">
+        {% for item in application.quantifiable_deliverables.all %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <strong>{{ item.quantifiable_deliverable.deliverable|default:"—" }}</strong>
+
+              {% if item.status == "pending" %}
+                <span class="badge text-bg-secondary">Pending</span>
+              {% elif item.status == "in_progress" %}
+                <span class="badge text-bg-warning">In Progress</span>
+              {% elif item.status == "completed" %}
+                <span class="badge text-bg-success">Completed</span>
+              {% else %}
+                <span class="badge text-bg-light text-dark">{{ item.get_status_display|default:item.status|default:"—" }}</span>
+              {% endif %}
+            </div>
+
+            <!-- <div class="small mb-2">
+              <strong class="text-muted">TRL Stage:</strong>
+              {{ item.trl_stage.trl.name|default:"—" }}
+            </div> -->
+
+            <div class="small mb-2">
+              <strong class="text-muted">Knowledge Partner:</strong>
+              {% if item.knowledge_partner %}
+                {{ item.knowledge_partner.short_code|default:item.knowledge_partner.name }}
+              {% else %}
+                Not assigned
+              {% endif %}
+            </div>
+
+            {% if item.remarks %}
+              <div class="small mb-2">
+                <strong class="text-muted">Remarks:</strong>
+                <div>{{ item.remarks|linebreaksbr }}</div>
+              </div>
+            {% endif %}
+
+            {% with attachments=item.attachments.all %}
+              {% if attachments %}
+                <div class="mt-3">
+                  <div class="small fw-semibold text-muted mb-2">Attachments</div>
+                  {% for attachment in attachments %}
+                    {% if attachment.file %}
+                      <div class="small mb-1">
+                        <a href="{{ attachment.file.url }}"
+                           download="{{ attachment.original_name|default:attachment.file.name }}"
+                           class="text-decoration-none"
+                           onclick="event.stopPropagation()">
+                          <i class="bi bi-download me-1"></i>
+                          {{ attachment.original_name|default:attachment.file.name }}
+                        </a>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No quantifiable deliverables assigned.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+</div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+$(function () {
+    let currentOpenTrlId = null;   // remembers which TRL panel is currently open
+
+    // Stops < > & from breaking the HTML
+    function esc(text) {
+        return $('<div>').text(text == null ? '' : text).html();
+    }
+
+    function loadTrlDetail(trlId, applicationId) {
+        const $panel = $('#trl-detail-panel');
+        const $content = $('#trl-detail-content');
+
+        // Same TRL clicked again -> close it
+        if (currentOpenTrlId === trlId) {
+            $panel.addClass('d-none');
+            currentOpenTrlId = null;
+            return;
+        }
+
+        // Different TRL (or first click) -> open/switch to it
+        currentOpenTrlId = trlId;
+        $panel.removeClass('d-none');
+        $content.html('<span class="text-muted">Loading...</span>');
+
+        $.ajax({
+            url: '/ajax/trl-detail/',
+            method: 'GET',
+            dataType: 'json',
+            data: {
+                trl_id: trlId,
+                application_id: applicationId
+            }
+        })
+        .done(function (data) {
+            // User clicked another TRL while this one was loading -> ignore old result
+            if (currentOpenTrlId !== trlId) {
+                return;
+            }
+
+            if (data.error) {
+                $content.html('<p class="text-danger mb-0">' + esc(data.error) + '</p>');
+                return;
+            }
+
+            let html = '<h5 class="fw-semibold mb-3">' + esc(data.trl_name) + '</h5>';
+
+            // Group 1: partners that match this TRL
+            $.each(data.partners, function (i, p) {
+                html += buildPartnerBlock(p);
+            });
+
+            // Group 2: assigned partners that do not match this TRL
+            const otherPartners = $.grep(data.assigned_partners, function (p) {
+                return !data.partners.some(function (mp) {
+                    return mp.partner_id === p.partner_id;
+                });
+            });
+
+            $.each(otherPartners, function (i, p) {
+                html += buildPartnerBlock(p);
+            });
+
+            $content.html(html);
+        })
+        .fail(function (xhr, status, error) {
+            $content.html('<p class="text-danger mb-0">Failed to load details.</p>');
+            console.error(status, error);
+        });
+    }
+
+
+    function buildPartnerBlock(partner) {
+        const status = (partner.assignment_status || '').toLowerCase();
+        const isPositive = status.includes('complete') || status.includes('partner connected');
+        const badgeClass = isPositive ? 'text-bg-success' : 'text-bg-warning';
+
+        let block = `
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">${esc(partner.partner_name)}</span>
+                    <span class="badge ${badgeClass}">${esc(partner.assignment_status)}</span>
+                </div>
+                <ul class="list-group list-group-flush">
+        `;
+
+        if (!partner.milestones || partner.milestones.length === 0) {
+            block += '<li class="list-group-item px-0 small text-muted fst-italic">No milestones recorded.</li>';
+        } else {
+            $.each(partner.milestones, function (i, m) {
+                const isClosed = m.status === 'Completed';
+
+                const statusHtml = isClosed
+                    ? `<span class="font-monospace small text-success text-nowrap">
+                           &#9679; Completed &middot; ${esc(m.date_achieved || '')}
+                       </span>`
+                    : `<span class="font-monospace small text-warning-emphasis text-capitalize text-nowrap">
+                           &#9679; ${esc(m.status)}
+                       </span>`;
+
+                block += `
+                    <li class="list-group-item px-0 small d-flex justify-content-between align-items-center gap-3">
+                        <span>${esc(m.template_name)}</span>
+                        ${statusHtml}
+                    </li>
+                `;
+            });
+        }
+
+        block += '</ul></div>';
+        return block;
+    }
+
+
+    // Click on a TRL circle -> load its details
+    $(document).on('click', '.trl-clickable', function () {
+        const trlId = Number($(this).data('trl-id'));
+        const appId = Number($(this).data('app-id'));
+        loadTrlDetail(trlId, appId);
+    });
+
+
+    // Enter or Space on a TRL circle -> load its details
+    $(document).on('keydown', '.trl-clickable', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            const trlId = Number($(this).data('trl-id'));
+            const appId = Number($(this).data('app-id'));
+            loadTrlDetail(trlId, appId);
+        }
+    });
+
+});
+</script>
+{% endblock %}

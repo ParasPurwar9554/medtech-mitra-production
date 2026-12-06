@@ -1,0 +1,1427 @@
+
+{% extends "base-dashboard.html" %}
+
+{% block title %}Application Insights | MedTech Mitra{% endblock %}
+
+{% block content %}
+
+<style>
+/* Chart sizing and custom stacked-bar colors only; layout uses Bootstrap 5. */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+}
+
+@media (min-width: 1400px) {
+    .chart-container { height: 245px; }
+}
+
+@media (max-width: 576px) {
+    .chart-container { height: 220px; }
+}
+
+.stacked-status-bar {
+    display: flex;
+    width: 100%;
+    height: 15px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #edf1f5;
+}
+
+.stack-segment {
+    height: 100%;
+}
+
+.closed-segment { background: #68788b; }
+.completed-segment { background: #27855f; }
+.progress-segment { background: #dc9932; }
+
+.kpi-chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 260px;
+    margin: 0 auto;
+}
+
+.kpi-chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.kpi-chart-center .total {
+    font-size: 28px;
+    font-weight: 700;
+    color: #212529;
+}
+
+.kpi-chart-center .label {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+</style>
+
+<div class="container-fluid py-3 px-3">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3 flex-wrap">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-0">Application Insights</h1>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+   
+<div class="card border rounded-3 p-3 mb-3">
+    <form method="GET" id="dashboardFilterForm">
+
+        <div class="row g-2 align-items-center">
+
+            <!-- CATEGORY -->
+            <div class="col-6 col-md-3">
+                <select name="medtech_type" class="form-select">
+                    <option value="">Categories</option>
+                    {% for value, label in medtech_type_choices %}
+                    <option value="{{ value }}"
+                        {% if request.GET.medtech_type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- STATUS -->
+            <div class="col-6 col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">Status</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="col-12 col-md-7 d-flex gap-2">
+                <button type="button"
+                        class="btn btn-outline-secondary flex-grow-1"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#advancedFilters">
+                    <i class="bi bi-sliders me-1"></i>
+                    More Filters
+                    <i class="bi bi-chevron-down ms-1"
+                       id="filterChevron"></i>
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i> Apply
+                </button>
+
+                <a href="{% url 'dashboard:overview' %}"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </a>
+            </div>
+
+        </div>
+
+        <!-- ADVANCED FILTERS -->
+        <div class="collapse" id="advancedFilters">
+            <div class="border-top pt-3 mt-3">
+                <div class="row g-2">
+
+                    <div class="col-6 col-md-3">
+                        <select name="subtype" class="form-select">
+                            <option value="">Subcategories</option>
+                            {% for value, label in subtype_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.subtype == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <select name="risk_classification" class="form-select">
+                            <option value="">Classes</option>
+                            {% for value, label in risk_choices %}
+                            <option value="{{ value }}"
+                                {% if request.GET.risk_classification == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- <div class="col-6 col-md-3">
+                        <select name="partner" class="form-select">
+                            <option value="">Partners</option>
+                            {% for partner in partners %}
+                            <option value="{{ partner.short_code }}"
+                                {% if request.GET.partner == partner.short_code %}selected{% endif %}>
+                                {{ partner.short_code }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div> -->
+
+                    <div class="col-6 col-md-3">
+                        <select name="support_option" class="form-select">
+                            <option value="">Support Options</option>
+                            {% for option in support_options %}
+                            <option value="{{ option.id }}"
+                                {% if request.GET.support_option == option.id|stringformat:"s" %}selected{% endif %}>
+                                {{ option.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <select name="deliverable" class="form-select">
+                            <option value="">Deliverables</option>
+                            {% for item in quantifiable_deliverables %}
+                            <option value="{{ item.id }}"
+                                {% if request.GET.deliverable == item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ item.deliverable }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <input type="date" name="date_from"
+                               class="form-control"
+                               value="{{ request.GET.date_from }}"
+                               title="Date from">
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <input type="date" name="date_to"
+                               class="form-control"
+                               value="{{ request.GET.date_to }}"
+                               title="Date to">
+                    </div>
+
+                    <!-- <div class="col-6 col-md-3">
+                        <select name="trl_from" class="form-select">
+                            <option value="">All Initial TRLs</option>
+                            {% for level in trl_level_choices %}
+                            <option value="{{ level }}"
+                                {% if request.GET.trl_from == level|stringformat:"s" %}selected{% endif %}>
+                                TRL {{ level }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div> -->
+
+                    <!-- <div class="col-6 col-md-3">
+                        <select name="trl_to" class="form-select">
+                            <option value="">All Current TRLs</option>
+                            {% for level in trl_level_choices %}
+                            <option value="{{ level }}"
+                                {% if request.GET.trl_to == level|stringformat:"s" %}selected{% endif %}>
+                                TRL {{ level }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div> -->
+
+                </div>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<!-- APPLICATION STATUS & MEDTECH SUBCATEGORY CHARTS -->
+
+<div class="row g-3 mb-4">
+
+    <!-- LEFT: APPLICATION STATUS PIE CHART -->
+    <div class="col-12 col-lg-6">
+
+        <div class="card shadow-sm border rounded-3 h-100">
+
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-pie-chart me-2 text-primary"></i>
+                Application Status Overview
+            </div>
+
+            <div class="card-body">
+
+    <div class="text-center mb-2">
+        <div class="small text-secondary">Total Applications</div>
+        <div class="fs-3 fw-bold" style="color: #000000;">
+            {{ total_applications|default:0 }}
+        </div>
+    </div>
+
+    <div class="kpi-chart-container">
+        <canvas id="applicationStatusChart"></canvas>
+    </div>
+
+</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: MEDTECH SUBCATEGORY PIE CHART -->
+    <div class="col-12 col-lg-6">
+
+        <div class="card shadow-sm border rounded-3 h-100">
+
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-pie-chart-fill me-2 text-primary"></i>
+                MedTech Applications Type
+            </div>
+
+            <div class="card-body d-flex align-items-center justify-content-center">
+
+                <div class="kpi-chart-container">
+                    <canvas id="medtechSubcategoryChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CATEGORY-WISE PORTFOLIO SNAPSHOT -->
+
+<h6 class="fw-bold text-dark mt-4 mb-3">
+    Application Category-wise Analysis
+</h6>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-3">
+
+    {% for category in category_portfolio %}
+
+    <div class="col"><div class="card h-100 p-3">
+
+        <!-- CATEGORY NAME -->
+        <div class="fw-bold text-dark mb-3">
+            {{ category.name }}
+        </div>
+
+        <!-- RECEIVED AND TAC -->
+        <div class="row g-2 align-items-center mb-3">
+
+            <div class="col">
+                <div class="small fw-bold text-secondary mb-1">RECEIVED</div>
+                <div class="fs-3 fw-bold text-dark">
+                    {{ category.received }}
+                </div>
+            </div>
+</div>
+
+        <hr class="my-2">
+
+        <!-- CURRENT DISPOSITION -->
+        <div class="small fw-bold text-secondary mb-2">
+            CURRENT DISPOSITION
+        </div>
+
+        <div class="row g-2 align-items-center">
+
+            <div class="col-7 d-flex flex-column gap-1">
+
+                 <div class="d-flex align-items-center gap-2 small text-nowrap">
+                    <span class="rounded-circle flex-shrink-0" style="width:8px;height:8px;background:#dc9932;"></span>
+                    <span>In Progress</span>
+                    <strong>{{ category.in_process }}</strong>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 small text-nowrap">
+                    <span class="rounded-circle flex-shrink-0 bg-secondary" style="width:8px;height:8px;"></span>
+                    <span>Closed</span>
+                    <strong>{{ category.closed }}</strong>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 small text-nowrap">
+                    <span class="rounded-circle flex-shrink-0 bg-success" style="width:8px;height:8px;"></span>
+                    <span>Support completed</span>
+                    <strong>{{ category.completed  }}</strong>
+                </div>
+
+            </div>
+
+            <!-- STACKED STATUS BAR -->
+            <div class="col-5">
+
+                <div class="stacked-status-bar">
+
+                    <div class="stack-segment closed-segment" data-width="{{ category.closed_percent }}">
+                    </div>
+
+                    <div class="stack-segment completed-segment"
+                        data-width="{{ category.completed_percent }}">
+                    </div>
+
+                    <div class="stack-segment progress-segment"
+                        data-width="{{ category.progress_percent }}">
+                    </div>
+
+                </div>
+
+                <div class="small text-secondary mt-1">
+                    Status distribution
+                </div>
+
+            </div>
+
+        </div>
+    </div></div>
+
+    {% empty %}
+
+    <div class="col-12 bg-white border rounded-3 p-4 text-secondary small">
+        No category-wise portfolio data available.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <!-- APPLICANT TYPE -->
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm border rounded-3 h-100">
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-graph-up me-2 text-primary"></i>
+                Applicant Type
+            </div>
+
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="affiliationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RISK CLASSIFICATION BAR CHART -->
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm border rounded-3 h-100">
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-bar-chart me-2 text-primary"></i>
+                Classification
+            </div>
+
+            <div class="card-body">
+                <!-- <div class="text-center mb-2">
+                    <div class="small text-secondary">Total Applications</div>
+                    <div class="fs-3 fw-bold text-primary">
+                        {{ total_risk_applications|default:0 }}
+                    </div>
+                </div> -->
+
+                <div class="chart-container">
+                    <canvas id="riskClassificationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- SUPPORT & DELIVERABLE ANALYTICS -->
+
+<div class="row g-3 mb-3">
+
+    <!-- LEFT: SUPPORT -->
+    <div class="col-12 col-lg-6">
+
+        <div class="card h-100">
+
+            <div class="card-header bg-white fw-bold">
+                Types of Support Requested
+            </div>
+
+            <div class="card-body">
+
+                <div class="chart-container">
+                    <canvas id="supportChart"></canvas>
+                </div>
+
+                <!-- <div class="small text-secondary mt-2">
+                    Number of distinct applications requesting each support option.
+                </div> -->
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+</div>
+
+<!-- DJANGO CHART DATA -->
+{{ support_chart|json_script:"support-chart-data" }}
+{{ risk_chart|json_script:"risk-chart-data" }}
+{{ affiliation_chart|json_script:"affiliation-chart-data" }}
+{{ medtech_subcategory_chart|json_script:"medtech-subcategory-data" }}
+
+{% endblock %}
+
+{% block extra_js %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ==========================================
+    // 1. DYNAMIC PROGRESS BAR WIDTH
+    // ==========================================
+
+    document.querySelectorAll("[data-width]").forEach(function (element) {
+
+        const width = Number.parseFloat(element.dataset.width);
+
+        element.style.width =
+            `${Number.isFinite(width) ? Math.min(100, Math.max(0, width)) : 0}%`;
+
+    });
+
+
+    // ==========================================
+    // 2. SUPPORT OPTION BAR CHART
+    // ==========================================
+
+    const chartDataElement = document.getElementById("support-chart-data");
+    const supportCanvas = document.getElementById("supportChart");
+
+    if (
+        chartDataElement &&
+        supportCanvas &&
+        typeof Chart !== "undefined"
+    ) {
+
+        let chartData = {
+            labels: [],
+            values: []
+        };
+
+        try {
+
+            chartData = JSON.parse(chartDataElement.textContent);
+
+            // Ensure valid chart data
+            if (
+                !Array.isArray(chartData.labels) ||
+                !Array.isArray(chartData.values)
+            ) {
+                throw new Error("Invalid chart data structure.");
+            }
+
+        } catch (error) {
+
+            console.error("Invalid support chart data:", error);
+
+            chartData = {
+                labels: [],
+                values: []
+            };
+
+        }
+
+
+        // SUPPORT OPTION COLORS
+        const colors = [
+            "#3656A5",
+            "#27855F",
+            "#DC9932",
+            "#C75B5B",
+            "#8065A8",
+            "#12818A",
+            "#D16B8B",
+            "#7B8999",
+            "#65A36C"
+        ];
+
+
+        // CHART DEFAULT SETTINGS
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.font.size = 13;
+        Chart.defaults.color = "#647184";
+
+        Chart.defaults.plugins.tooltip.backgroundColor = "#192d46";
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 6;
+
+
+        // CUSTOM PLUGIN: DISPLAY COUNT AT END OF EACH BAR
+        const supportValueLabels = {
+
+            id: "supportValueLabels",
+
+            afterDatasetsDraw(chart) {
+
+                const { ctx } = chart;
+
+                const meta = chart.getDatasetMeta(0);
+
+                ctx.save();
+
+                ctx.font = "bold 12px Inter, sans-serif";
+                ctx.fillStyle = "#364152";
+
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+
+                meta.data.forEach(function (bar, index) {
+
+                    const value = chart.data.datasets[0].data[index];
+
+                    // Display count after each bar
+                    ctx.fillText(
+                        value,
+                        bar.x + 7,
+                        bar.y
+                    );
+
+                });
+
+                ctx.restore();
+
+            }
+
+        };
+
+
+        // CREATE SUPPORT CHART
+        new Chart(supportCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: chartData.labels,
+
+                datasets: [{
+
+                    label: "Applications",
+
+                    data: chartData.values,
+
+                    backgroundColor: chartData.values.map(
+                        (_, index) => colors[index % colors.length]
+                    ),
+
+                    borderRadius: 4,
+
+                    borderSkipped: false,
+
+                    maxBarThickness: 30
+
+                }]
+
+            },
+
+
+            options: {
+
+                indexAxis: "y",
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+
+                // Space for numbers after bars
+                layout: {
+
+                    padding: {
+                        right: 35
+                    }
+
+                },
+
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                return " Applications: " + context.raw;
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+
+                scales: {
+
+                    x: {
+
+                        beginAtZero: true,
+
+                        grid: {
+                            color: "#edf1f5"
+                        },
+
+                        ticks: {
+                            precision: 0
+                        }
+
+                    },
+
+
+                    y: {
+
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+                            autoSkip: false
+                        }
+
+                    }
+
+                }
+
+            },
+
+
+            // Register custom number labels plugin
+            plugins: [
+                supportValueLabels
+            ]
+
+        });
+
+    }
+
+
+
+    // ==========================================
+    // 3. ADVANCED FILTER CHEVRON
+    // ==========================================
+
+    const advancedFilters = document.getElementById("advancedFilters");
+
+    const filterChevron = document.getElementById("filterChevron");
+
+
+    if (advancedFilters && filterChevron) {
+
+        advancedFilters.addEventListener("show.bs.collapse", function () {
+
+            filterChevron.classList.replace(
+                "bi-chevron-down",
+                "bi-chevron-up"
+            );
+
+        });
+
+
+        advancedFilters.addEventListener("hide.bs.collapse", function () {
+
+            filterChevron.classList.replace(
+                "bi-chevron-up",
+                "bi-chevron-down"
+            );
+
+        });
+
+    }
+
+});
+</script>
+
+
+
+<script>
+
+// APPLICATION STATUS PIE CHART
+
+const applicationStatusCanvas = document.getElementById(
+    "applicationStatusChart"
+);
+
+if (applicationStatusCanvas && typeof Chart !== "undefined") {
+
+    const statusData = {
+        inProgress: Number("{{ total_in_progress|default:0 }}"),
+        closed: Number("{{ total_closed|default:0 }}"),
+        completed: Number("{{ total_completed|default:0 }}")
+    };
+
+    const statusCounts = [
+        statusData.inProgress,
+        statusData.closed,
+        statusData.completed
+    ];
+
+    const statusLabels = [
+        "In Progress",
+        "Closed",
+        "Completed"
+    ];
+
+    // Display count inside each pie section
+    const statusCountLabelPlugin = {
+        id: "statusCountLabelPlugin",
+
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            const meta = chart.getDatasetMeta(0);
+
+            meta.data.forEach((arc, index) => {
+
+                const value = chart.data.datasets[0].data[index];
+
+                if (value === null || value === undefined || value <= 0) {
+                    return;
+                }
+
+                // Skip labels on very small slices
+                if (arc.circumference < 0.20) {
+                    return;
+                }
+
+                const position = arc.tooltipPosition();
+
+                ctx.save();
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 15px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+                ctx.shadowBlur = 3;
+
+                ctx.fillText(String(value), position.x, position.y);
+
+                ctx.restore();
+            });
+        }
+    };
+
+    new Chart(applicationStatusCanvas, {
+
+        type: "pie",
+
+        data: {
+            labels: statusLabels,
+
+            datasets: [{
+                data: statusCounts,
+
+                backgroundColor: [
+                    "#DC9932",
+                    "#68788B",
+                    "#27855F"
+                ],
+
+                borderColor: "#ffffff",
+                borderWidth: 3,
+                hoverOffset: 10
+            }]
+        },
+
+        plugins: [statusCountLabelPlugin],
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            layout: {
+                padding: 12
+            },
+
+            plugins: {
+
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        padding: 16,
+
+                        font: {
+                            size: 13,
+                            weight: "500"
+                        },
+
+                        generateLabels: function(chart) {
+
+                            return chart.data.labels.map((label, index) => ({
+                                text: label + " (" +
+                                    chart.data.datasets[0].data[index] + ")",
+
+                                fillStyle: chart.data.datasets[0].backgroundColor[index],
+                                strokeStyle: "#ffffff",
+                                lineWidth: 2,
+                                hidden: false,
+                                index: index,
+                                pointStyle: "circle"
+                            }));
+                        }
+                    }
+                },
+
+                tooltip: {
+                    titleFont: {
+                        size: 15,
+                        weight: "bold"
+                    },
+
+                    bodyFont: {
+                        size: 14
+                    },
+
+                    padding: 12,
+
+                    callbacks: {
+                        label: function(context) {
+
+                            const values = context.dataset.data;
+
+                            const total = values.reduce(
+                                (sum, value) => sum + Number(value || 0),
+                                0
+                            );
+
+                            const value = Number(context.raw || 0);
+
+                            const percentage = total > 0
+                                ? ((value / total) * 100).toFixed(1)
+                                : 0;
+
+                            return context.label + ": " +
+                                value + " Applications (" +
+                                percentage + "%)";
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+</script>
+
+
+<script>
+// MEDTECH SUBCATEGORY PIE CHART
+
+const subcategoryDataElement = document.getElementById(
+    "medtech-subcategory-data"
+);
+
+const subcategoryCanvas = document.getElementById(
+    "medtechSubcategoryChart"
+);
+
+if (
+    subcategoryDataElement &&
+    subcategoryCanvas &&
+    typeof Chart !== "undefined"
+) {
+    const rawChartData = JSON.parse(
+        subcategoryDataElement.textContent
+    );
+
+    // Remove "Not Known" category
+    const filteredData = rawChartData.labels
+        .map((label, index) => ({
+            label: label,
+            value: rawChartData.values[index]
+        }))
+        .filter(item =>
+            item.label.trim().toLowerCase() !== "not known"
+        );
+
+    const chartData = {
+        labels: filteredData.map(item => item.label),
+        values: filteredData.map(item => item.value)
+    };
+
+    const colors = [
+        "#3656A5",
+        "#27855F",
+        "#DC9932",
+        "#C75B5B",
+        "#8065A8",
+        "#7B8999"
+    ];
+
+    // Display values inside pie slices
+    const countLabelPlugin = {
+        id: "countLabelPlugin",
+
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            const meta = chart.getDatasetMeta(0);
+
+            meta.data.forEach((arc, index) => {
+                const value = chart.data.datasets[0].data[index];
+
+                if (
+                    value === null ||
+                    value === undefined ||
+                    value <= 0
+                ) {
+                    return;
+                }
+
+                // Skip labels on very small slices
+                const circumference = arc.circumference;
+
+                if (circumference < 0.20) {
+                    return;
+                }
+
+                const position = arc.tooltipPosition();
+
+                ctx.save();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 15px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+                ctx.shadowBlur = 3;
+
+                ctx.fillText(
+                    String(value),
+                    position.x,
+                    position.y
+                );
+
+                ctx.restore();
+            });
+        }
+    };
+
+    new Chart(subcategoryCanvas, {
+        type: "pie",
+
+        data: {
+            labels: chartData.labels,
+
+            datasets: [{
+                data: chartData.values,
+
+                backgroundColor: colors,
+
+                borderColor: "#ffffff",
+                borderWidth: 3,
+
+                hoverOffset: 10
+            }]
+        },
+
+        plugins: [countLabelPlugin],
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            layout: {
+                padding: 12
+            },
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        padding: 16,
+
+                        font: {
+                            size: 13,
+                            weight: "500"
+                        },
+
+                        generateLabels: function(chart) {
+                            const data = chart.data;
+
+                            return data.labels.map((label, index) => ({
+                                text: label + " (" +
+                                    data.datasets[0].data[index] + ")",
+
+                                fillStyle: data.datasets[0].backgroundColor[index],
+                                strokeStyle: "#ffffff",
+                                lineWidth: 2,
+                                hidden: false,
+                                index: index,
+                                pointStyle: "circle"
+                            }));
+                        }
+                    }
+                },
+
+                tooltip: {
+                    titleFont: {
+                        size: 15,
+                        weight: "bold"
+                    },
+
+                    bodyFont: {
+                        size: 14
+                    },
+
+                    padding: 12,
+
+                    callbacks: {
+                        label: function(context) {
+                            const values = context.dataset.data;
+
+                            const total = values.reduce(
+                                (sum, value) => sum + Number(value || 0),
+                                0
+                            );
+
+                            const value = Number(context.raw || 0);
+
+                            const percentage = total > 0
+                                ? ((value / total) * 100).toFixed(1)
+                                : 0;
+
+                            return context.label + ": " +
+                                value + " Applications (" +
+                                percentage + "%)";
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+<script>
+// APPLICANT AFFILIATION TYPE PIE CHART
+
+const affiliationDataElement = document.getElementById(
+    "affiliation-chart-data"
+);
+
+const affiliationCanvas = document.getElementById(
+    "affiliationChart"
+);
+
+if (
+    affiliationDataElement &&
+    affiliationCanvas &&
+    typeof Chart !== "undefined"
+) {
+
+    const chartData = JSON.parse(
+        affiliationDataElement.textContent
+    );
+
+    new Chart(affiliationCanvas, {
+
+        type: "pie",
+
+        data: {
+            labels: chartData.labels,
+
+            datasets: [{
+                label: "Number of Applicants",
+
+                data: chartData.values,
+
+                backgroundColor: [
+                    "#3656A5", // Individual
+                    "#27855F", // Institute
+                    "#DC9932", // Startup
+                    "#C75B5B"  // Company
+                ],
+
+                borderColor: "#ffffff",
+                borderWidth: 3,
+
+                hoverOffset: 12
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: true,
+                    position: "bottom",
+
+                    labels: {
+                        padding: 18,
+                        usePointStyle: true,
+                        pointStyle: "circle",
+
+                        font: {
+                            size: 13,
+                            weight: "500"
+                        }
+                    }
+                },
+
+                // DISPLAY NUMBER INSIDE PIE SLICES
+                tooltip: {
+                    titleFont: {
+                        size: 13,
+                        weight: "bold"
+                    },
+
+                    bodyFont: {
+                        size: 13
+                    },
+
+                    callbacks: {
+                        label: function(context) {
+
+                            const value = Number(context.raw);
+
+                            const total = context.dataset.data.reduce(
+                                (sum, item) => sum + Number(item),
+                                0
+                            );
+
+                            const percentage = total > 0
+                                ? ((value / total) * 100).toFixed(1)
+                                : 0;
+
+                            return " Applicants: " + value +
+                                   " (" + percentage + "%)";
+                        }
+                    }
+                }
+            }
+        },
+
+        // Draw numbers inside pie slices
+        plugins: [{
+            id: "pieNumberLabels",
+
+            afterDatasetsDraw(chart) {
+
+                const { ctx } = chart;
+
+                ctx.save();
+
+                chart.data.datasets.forEach((dataset, datasetIndex) => {
+
+                    const meta = chart.getDatasetMeta(datasetIndex);
+
+                    meta.data.forEach((arc, index) => {
+
+                        const value = dataset.data[index];
+
+                        if (!value || value <= 0) return;
+
+                        const position = arc.tooltipPosition();
+
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = "bold 15px Arial";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+
+                        ctx.fillText(value, position.x, position.y);
+
+                    });
+                });
+
+                ctx.restore();
+            }
+        }]
+
+    });
+}
+</script>
+
+
+
+
+<script>
+
+// RISK CLASSIFICATION BAR CHART
+
+const riskDataElement = document.getElementById("risk-chart-data");
+const riskCanvas = document.getElementById("riskClassificationChart");
+
+if (riskDataElement && riskCanvas && typeof Chart !== "undefined") {
+    const riskData = JSON.parse(riskDataElement.textContent);
+
+    new Chart(riskCanvas, {
+        type: "bar",
+
+        data: {
+            labels: riskData.labels,
+
+            datasets: [{
+                label: "Number of Applications",
+                data: riskData.values,
+
+                backgroundColor: [
+                    "#3656A5",
+                    "#27855F",
+                    "#DC9932",
+                    "#C75B5B",
+                    "#7B8999"
+                ],
+
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 55
+            }]
+        },
+
+        plugins: [{
+            id: "barValueLabels",
+
+            afterDatasetsDraw(chart) {
+                const ctx = chart.ctx;
+                const meta = chart.getDatasetMeta(0);
+                const chartTop = chart.chartArea.top;
+
+                meta.data.forEach((bar, index) => {
+                    const value = riskData.values[index];
+
+                    if (value === null || value === undefined) return;
+
+                    const labelY = Math.max(bar.y - 8, chartTop + 18);
+
+                    ctx.save();
+                    ctx.fillStyle = "#343a40";
+                    ctx.font = "bold 13px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "bottom";
+
+                    ctx.fillText(String(value), bar.x, labelY);
+
+                    ctx.restore();
+                });
+            }
+        }],
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            layout: {
+                padding: {
+                    top: 35
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    titleFont: {
+                        size: 13,
+                        weight: "bold"
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            return "Applications: " + context.raw;
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grace: "20%",
+
+                    ticks: {
+                        precision: 0,
+                        font: {
+                            size: 13,
+                            weight: "500"
+                        }
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Number of Applications",
+                        font: {
+                            size: 13,
+                            weight: "bold"
+                        }
+                    },
+
+                    grid: {
+                        color: "#edf1f5"
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        font: {
+                            size: 13,
+                            weight: "500"
+                        }
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Classification",
+                        font: {
+                            size: 13,
+                            weight: "bold"
+                        }
+                    },
+
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+</script>
+
+
+{% endblock %}

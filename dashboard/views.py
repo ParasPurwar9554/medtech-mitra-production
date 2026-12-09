@@ -322,7 +322,7 @@ def overview(request):
         .filter(application__in=qs)
         .values("support_option__name")
         .annotate(total=Count("application_id", distinct=True))
-        .order_by("-total")
+        .order_by("-total")[:10]
     )
 
     support_chart = {

@@ -163,11 +163,13 @@
                 {{ applications.paginator.count }} Applications
             </span>
 
-            <a href="{% url 'dashboard:export_applications' %}?{{ request.GET.urlencode }}"
-               class="btn btn-success btn-sm">
-                <i class="bi bi-file-earmark-excel me-1"></i>
+           {% if request.user.is_superuser %}
+                <a href="{% url 'dashboard:export_applications' %}?{{ request.GET.urlencode }}"
+                 class="btn btn-success btn-sm">
+                 <i class="bi bi-file-earmark-excel me-1"></i>
                 Export
-            </a>
+                </a>
+            {% endif %}
 
         </div>
 
@@ -257,8 +259,8 @@
                     <!-- Column Widths -->
                     <colgroup>
                         <col style="width:4%">
-                        <col style="width:12%">
-                        <col style="width:15%">
+                        <col style="width:13%">
+                        <col style="width:14%">
                         <col style="width:8%">
                         <col style="width:7%">
                         <col style="width:9%">
@@ -273,7 +275,7 @@
                     <thead class="table-light">
                         <tr class="small">
                             <th>S.N.</th>
-                            <th>Reference / Received</th>
+                            <th>Reference</th>
                             <th>Technology / Applicant</th>
                             <th>Category</th>
                             <th>Class</th>
@@ -318,19 +320,19 @@
                             <!-- Technology / Applicant -->
                             <td class="text-break align-top py-3">
 
-                                <div class="fw-semibold small">
-                                    {{ app.technology_name }}
+                                <div class="fw-semibold small" title="{{app.technology_name}}">
+                                     {{ app.technology_name|truncatechars:20 }}
                                 </div>
 
-                                <div class="small text-muted mt-1">
+                                <div class="small text-muted mt-1" title="">
                                     {{ app.applicant.name|default:"—" }}
                                 </div>
 
                             </td>
 
                             <!-- Category -->
-                            <td class="small align-top py-3">
-                                {{ app.get_medtech_type_display|default:"—" }}
+                            <td class="small align-top py-3" title="{{ app.get_medtech_type_display|default:'—' }}">
+                                {{ app.get_medtech_type_display|default:"—"|truncatechars:15 }}
                             </td>
                             <td class="align-top py-3">
                                 {% if app.risk_classification == "A" %}
@@ -342,7 +344,7 @@
                                 {% elif app.risk_classification == "D" %}
                                 <span class="badge bg-danger">Class D</span>
                                 {% else %}
-                                <span class="">Not Known</span>
+                                <span class="">NA</span>
                                 {% endif %}
                             </td>
 
@@ -357,7 +359,7 @@
                                 {% empty %}
 
                                 <span class="text-muted small">
-                                    No TAC meeting
+                                    —
                                 </span>
 
                                 {% endfor %}

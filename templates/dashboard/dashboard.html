@@ -66,6 +66,12 @@
     color: #6c757d;
 }
 
+.demographic-chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
 </style>
 
 <div class="container-fluid py-3 px-3">
@@ -441,7 +447,39 @@
 
 </div>
 
-<!-- SUPPORT & DELIVERABLE ANALYTICS -->
+<div class="row g-3 mb-4">
+
+    <!-- STATE-WISE -->
+    <div class="col-12 col-xl-6">
+        <div class="card demographic-card h-100">
+             <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-graph-up me-2 text-primary"></i>
+                   State-wise Applicants
+            </div>
+            <div class="card-body">
+                <div class="demographic-chart-container">
+                    <canvas id="stateChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CITY-WISE -->
+    <div class="col-12 col-xl-6">
+        <div class="card demographic-card h-100">
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-graph-up me-2 text-primary"></i>
+                   City-wise Applicants
+            </div>
+            <div class="card-body">
+                <div class="demographic-chart-container">
+                    <canvas id="cityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
 
 <div class="row g-3 mb-3">
 
@@ -469,6 +507,21 @@
         </div>
 
     </div>
+
+     <!-- GENDER-WISE -->
+    <div class="col-12 col-xl-6">
+        <div class="card demographic-card h-100">
+             <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-graph-up me-2 text-primary"></i>
+               Gender-wise Applicants
+            </div>
+            <div class="card-body">
+                <div class="demographic-chart-container">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 </div>
@@ -478,6 +531,9 @@
 {{ risk_chart|json_script:"risk-chart-data" }}
 {{ affiliation_chart|json_script:"affiliation-chart-data" }}
 {{ medtech_subcategory_chart|json_script:"medtech-subcategory-data" }}
+{{ state_chart|json_script:"state-chart-data" }}
+{{ city_chart|json_script:"city-chart-data" }}
+{{ gender_chart|json_script:"gender-chart-data" }}
 
 {% endblock %}
 
@@ -1421,6 +1477,268 @@ if (riskDataElement && riskCanvas && typeof Chart !== "undefined") {
     });
 }
 
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Read Django chart data
+    const stateData = JSON.parse(
+        document.getElementById("state-chart-data").textContent
+    );
+
+    const cityData = JSON.parse(
+        document.getElementById("city-chart-data").textContent
+    );
+
+    const genderData = JSON.parse(
+        document.getElementById("gender-chart-data").textContent
+    );
+
+    console.log("State Data:", stateData);
+    console.log("City Data:", cityData);
+    console.log("Gender Data:", genderData);
+
+    // Check Chart.js
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js is not loaded!");
+        return;
+    }
+
+    // STATE-WISE BAR CHART
+    new Chart(document.getElementById("stateChart"), {
+    type: "bar",
+
+    data: {
+        labels: stateData.labels,
+        datasets: [{
+            label: "Total Applicants",
+            data: stateData.values,
+
+            // Different color for each state
+            backgroundColor: [
+                "#4e79a7",
+                "#59a14f",
+                "#f28e2b",
+                "#e15759",
+                "#76b7b2",
+                "#edc949",
+                "#af7aa1",
+                "#ff9da7",
+                "#9c755f",
+                "#bab0ab",
+                "#499894",
+                "#d37295"
+            ],
+
+            borderRadius: 6,
+            barThickness: 22
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        layout: {
+            padding: {
+                top: 25
+            }
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            },
+
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return " Applicants: " + context.raw;
+                    }
+                }
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    },
+
+    plugins: [{
+        id: "barValueLabels",
+
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+
+            ctx.save();
+
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                const meta = chart.getDatasetMeta(datasetIndex);
+
+                meta.data.forEach((bar, index) => {
+                    const value = dataset.data[index];
+
+                    ctx.fillStyle = "#333";
+                    ctx.font = "bold 12px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "bottom";
+
+                    ctx.fillText(
+                        value,
+                        bar.x,
+                        bar.y - 6
+                    );
+                });
+            });
+
+            ctx.restore();
+        }
+    }]
+});
+
+   // CITY-WISE HORIZONTAL BAR CHART
+new Chart(document.getElementById("cityChart"), {
+    type: "bar",
+    data: {
+        labels: cityData.labels,
+        datasets: [{
+            label: "Total Applicants",
+            data: cityData.values,
+
+            backgroundColor: [
+                "#59a14f",
+                "#4e79a7",
+                "#f28e2b",
+                "#e15759",
+                "#76b7b2",
+                "#edc949",
+                "#af7aa1",
+                "#ff9da7",
+                "#9c755f",
+                "#bab0ab"
+            ],
+
+            borderRadius: 6,
+            barThickness: 20
+        }]
+    },
+
+    options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+
+        layout: {
+            padding: {
+                right: 40,
+                left: 5
+            }
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return " Applicants: " + context.raw;
+                    }
+                }
+            }
+        },
+
+        scales: {
+            x: {
+                beginAtZero: true,
+                grace: "15%",
+                ticks: {
+                    precision: 0
+                }
+            },
+            y: {
+                ticks: {
+                    autoSkip: false,
+                    font: {
+                        size: 11
+                    }
+                }
+            }
+        }
+    },
+
+    plugins: [{
+        id: "cityValueLabels",
+
+        afterDatasetsDraw(chart) {
+            const { ctx, chartArea } = chart;
+
+            ctx.save();
+
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                const meta = chart.getDatasetMeta(datasetIndex);
+
+                meta.data.forEach((bar, index) => {
+                    const value = dataset.data[index];
+
+                    ctx.font = "bold 12px Arial";
+                    ctx.textBaseline = "middle";
+
+                    const labelWidth = ctx.measureText(value).width;
+
+                    // Put label inside very short bars
+                    if (bar.x + 8 + labelWidth > chartArea.right) {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.textAlign = "right";
+                        ctx.fillText(value, bar.x - 7, bar.y);
+                    } else {
+                        ctx.fillStyle = "#333333";
+                        ctx.textAlign = "left";
+                        ctx.fillText(value, bar.x + 8, bar.y);
+                    }
+                });
+            });
+
+            ctx.restore();
+        }
+    }]
+});
+
+
+    // GENDER-WISE DOUGHNUT CHART
+    new Chart(document.getElementById("genderChart"), {
+        type: "doughnut",
+        data: {
+            labels: genderData.labels,
+            datasets: [{
+                data: genderData.values,
+                backgroundColor: [
+                    "#4e79a7",
+                    "#e15759",
+                    "#9c9c9c"
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+});
 </script>
 
 

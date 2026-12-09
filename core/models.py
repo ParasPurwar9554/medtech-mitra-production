@@ -118,6 +118,7 @@ class Applicant(TimeStampedModel):
     contact_number = models.CharField(max_length=50, blank=True)
     address = models.TextField(blank=True)
     city = models.TextField(max_length=255,blank=True)
+    state = models.TextField(max_length=255,blank=True)
     gender = models.TextField(max_length=20,choices=Gender.choices,default=Gender.UNKNOWN,blank=True)
 
     class Meta:

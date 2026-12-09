@@ -290,6 +290,7 @@ def _get_or_update_applicant(row, user=None):
         "contact_number": _phone(row.get("contact_number"))[:50],
         "address": _clean_str(row.get("address")),
         "city": _clean_str(row.get("city"))[:255],
+        "state": _clean_str(row.get("state"))[:255],
         "gender": _map_gender(row.get("gender")),
     }
 

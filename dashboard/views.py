@@ -443,6 +443,66 @@ def overview(request):
 
     total_risk_applications = sum(risk_chart["values"])
 
+    # --------------------------------
+    # Applicant State-wise Counts
+    # --------------------------------
+    state_rows = (
+        Applicant.objects
+        .exclude(state__isnull=True)
+        .exclude(state__exact="")
+        .values("state")
+        .annotate(total=Count("id"))
+        .order_by("-total")[:10]
+    )
+
+    state_chart = {
+        "labels": [row["state"].strip() for row in state_rows],
+        "values": [row["total"] for row in state_rows],
+    }
+    # --------------------------------
+    # Applicant City-wise Counts
+    # --------------------------------
+
+    city_rows = (
+        Applicant.objects
+        .exclude(city__isnull=True)
+        .exclude(city__exact="")
+        .values("city")
+        .annotate(total=Count("id"))
+        .order_by("-total")[:10]
+    )
+
+    city_chart = {
+        "labels": [row["city"].strip() for row in city_rows],
+        "values": [row["total"] for row in city_rows],
+    }
+
+    # --------------------------------
+    # Applicant Gender-wise Counts
+    # --------------------------------
+
+    gender_counts = (
+        Applicant.objects
+        .values("gender")
+        .annotate(total=Count("id"))
+    )
+
+    gender_count_map = {
+        row["gender"]: row["total"]
+        for row in gender_counts
+    }
+
+    gender_chart = {
+        "labels": [
+            label
+            for value, label in Applicant.Gender.choices
+        ],
+        "values": [
+            gender_count_map.get(value, 0)
+            for value, label in Applicant.Gender.choices
+        ],
+    }
+
     context = {
         "total_applications": total_applications,
         "total_in_progress": total_in_progress,
@@ -464,6 +524,9 @@ def overview(request):
         "total_applicants":total_applicants,
         "risk_chart": risk_chart,
         "total_risk_applications": total_risk_applications,
+        "state_chart": state_chart,
+        "city_chart": city_chart,
+        "gender_chart": gender_chart,
     }
 
     return render(request, "dashboard/dashboard.html", context)

@@ -218,41 +218,59 @@ def applications(request):
         .order_by("id")
     )
 
-    applications_qs = (
-        qs.select_related(
-            "applicant",
-            "initial_trl",
-            "current_trl",
+    # Knowledge Partner assignments
+    partner_assignments_qs = (
+        KnowledgePartnerAssignment.objects
+        .select_related(
+            "partner",
+            "trl_stage",
+            "trl_stage__trl",
         )
-        .prefetch_related(
-            Prefetch(
-                "tac_meetings",
-                queryset=TACMeeting.objects.order_by(
-                    "-meeting_date",
-                    "-id",
-                ),
-            ),
-            Prefetch(
-                "application_supports",
-                queryset=application_supports_qs,
-                to_attr="filtered_application_supports",
-            ),
-            Prefetch(
-                "trl_stages",
-                queryset=ApplicationTRLStage.objects.select_related(
-                    "trl"
-                ).order_by("-trl__level", "-id"),
-            ),
-            Prefetch(
-                "quantifiable_deliverables",
-                queryset=deliverable_qs,
-            ),
-        )
-        .order_by(
-            F("date_received").desc(nulls_last=True),
-            "-id",
-        )
+        .order_by("-date_allotted", "-id")
     )
+
+    applications_qs = (
+    qs.select_related(
+        "applicant",
+        "initial_trl",
+        "current_trl",
+    )
+    .prefetch_related(
+        Prefetch(
+            "tac_meetings",
+            queryset=TACMeeting.objects.order_by(
+                "-meeting_date",
+                "-id",
+            ),
+        ),
+        Prefetch(
+            "application_supports",
+            queryset=application_supports_qs,
+            to_attr="filtered_application_supports",
+        ),
+        Prefetch(
+            "trl_stages",
+            queryset=ApplicationTRLStage.objects.select_related(
+                "trl"
+            ).order_by("-trl__level", "-id"),
+        ),
+        Prefetch(
+            "quantifiable_deliverables",
+            queryset=deliverable_qs,
+        ),
+
+        # NEW: Knowledge Partner assignments
+        Prefetch(
+            "application_knowledgepartner_assignment",
+            queryset=partner_assignments_qs,
+            to_attr="knowledge_partner_assignments",
+        ),
+    )
+    .order_by(
+        F("date_received").desc(nulls_last=True),
+        "-id",
+    )
+)
     # 13. Pagination
     paginator = Paginator(applications_qs, 20)
 
@@ -680,14 +698,7 @@ def export_applications(request):
 
                         partner_assignment_details.append(
                             f"TRL {stage.trl.level if stage.trl else ''} | "
-                            f"{assignment.partner.short_code} | "
                             f"Status: {assignment.get_status_display()} | "
-                            f"Allotted: {format_date(assignment.date_allotted)} | "
-                            f"Connected: {format_date(assignment.date_connected)} | "
-                            f"Requested: {assignment.support_requested} | "
-                            f"To Be Provided: {assignment.support_to_be_provided} | "
-                            f"Provided: {assignment.support_provided} | "
-                            f"Remarks: {assignment.advisory_remarks}"
                         )
 
             support_names = []
@@ -842,7 +853,7 @@ def export_applications(request):
                 "TRL Stages": clean_values(trl_stages),
                 #"TRL Stage Status": clean_values(trl_stage_statuses),
 
-                "Knowledge Partner(s)": clean_values(partner_names),
+                "Deleberable Knowledge Partner(s)": clean_values(partner_names),
                 "Knowledge Partner Assignment Details": clean_values(partner_assignment_details),
                 "Support Requested": clean_values(support_names),
                 # "Support Status": clean_values(support_statuses),

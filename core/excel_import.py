@@ -6,7 +6,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import DataError, IntegrityError, transaction
 
-from core.models import (Applicant,Application,TACMeeting,SupportOption,ApplicationSupport,)
+from core.models import (Applicant,Application,TACMeeting,SupportOption,ApplicationSupport,KnowledgePartner,
+    KnowledgePartnerAssignment,)
 
 COLUMN_ALIASES = {
     "applicant_type": "affiliation_type",
@@ -30,6 +31,7 @@ COLUMN_LABELS = {
     "tentative_date": "Tentative Date",
     "innovation_stage": "Innovation Stage",
     "recommended_support": "Recommended Support",
+    "knowledge_partners": "Knowledge Partners",
 }
 
 REQUIRED_COLUMNS = ["reference_no", "applicant_name", "medtech_type", "technology_name"]
@@ -440,6 +442,52 @@ def _save_application_supports(row, application):
         )
 
 
+def _save_knowledge_partners(row, application):
+
+    raw_partners = _clean_str(row.get("knowledge_partners"))
+
+    if not raw_partners:
+        return
+
+    partner_names = [
+        name.strip()
+        for name in raw_partners.split(",")
+        if name.strip()
+    ]
+
+    # Remove duplicate names
+    partner_names = list(dict.fromkeys(partner_names))
+
+    for partner_name in partner_names:
+
+        partner = KnowledgePartner.objects.filter(
+            short_code__iexact=partner_name
+        ).first()
+
+        if not partner:
+            partner = KnowledgePartner.objects.filter(
+                name__iexact=partner_name
+            ).first()
+
+        if not partner:
+            raise ValueError(
+                f"Knowledge Partner '{partner_name}' does not exist. "
+                f"Please add it in Django Admin first."
+            )
+
+        if not partner.is_active:
+            raise ValueError(
+                f"Knowledge Partner '{partner_name}' is inactive."
+            )
+
+        KnowledgePartnerAssignment.objects.get_or_create(
+            application_knowledge_partner=application,
+            partner=partner,
+            trl_stage=None,
+        )
+
+
+
 def _row_label(excel_row_num, row):
     label = "Row " + str(excel_row_num)
 
@@ -601,6 +649,9 @@ def import_master_excel(file_obj, user=None):
                 # Import Recommended Support
                 if "recommended_support" in df.columns:
                     _save_application_supports(row, obj)
+
+                if "knowledge_partners" in df.columns:
+                    _save_knowledge_partners(row, obj)    
 
                 for w in warnings:
                     warnings_all.append(label + " — " + w)

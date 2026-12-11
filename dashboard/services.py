@@ -3,7 +3,7 @@ from django.db.models.functions import TruncMonth
 from datetime import date
 from django.utils.dateparse import parse_date
 from django.db.models import Q, Count
-from core.models import Application
+from core.models import Application,KnowledgePartner
 
 def _to_date(text):
     """'2024-03-15' -> date(2024, 3, 15). Returns None if empty or wrong."""
@@ -64,7 +64,7 @@ def get_base_queryset(user):
 def get_user_applications(user):
     qs = Application.objects.all()
 
-    # Superuser and Admin roles can see all applications
+    # Admin and Secretariat
     if user.is_superuser or user.role in (
         user.Role.DELEGATED_ADMIN,
         user.Role.MM_SECRETARIAT,
@@ -74,12 +74,26 @@ def get_user_applications(user):
     # Support Partner
     if user.role == user.Role.SUPPORT_PARTNER:
 
-        if not user.knowledge_partner_id:
+        # First check User.knowledge_partner
+        partner = user.knowledge_partner
+
+        # Fallback to KnowledgePartner.user relationship
+        if not partner:
+            partner = KnowledgePartner.objects.filter(
+                user=user,
+                is_active=True
+            ).first()
+
+        if not partner:
             return qs.none()
 
         return qs.filter(
-            quantifiable_deliverables__knowledge_partner_id=
-            user.knowledge_partner_id
+            Q(
+                application_knowledgepartner_assignment__partner=partner
+            ) |
+            Q(
+                quantifiable_deliverables__knowledge_partner=partner
+            )
         ).distinct()
 
     # Innovator

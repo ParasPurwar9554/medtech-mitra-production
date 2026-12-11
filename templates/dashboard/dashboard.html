@@ -147,7 +147,7 @@
 
                     <div class="col-6 col-md-3">
                         <select name="subtype" class="form-select">
-                            <option value="">Subcategories</option>
+                            <option value="">Sub categories</option>
                             {% for value, label in subtype_choices %}
                             <option value="{{ value }}"
                                 {% if request.GET.subtype == value %}selected{% endif %}>
@@ -159,7 +159,7 @@
 
                     <div class="col-6 col-md-3">
                         <select name="risk_classification" class="form-select">
-                            <option value="">Classes</option>
+                            <option value="">Classification</option>
                             {% for value, label in risk_choices %}
                             <option value="{{ value }}"
                                 {% if request.GET.risk_classification == value %}selected{% endif %}>
@@ -183,7 +183,7 @@
 
                     <div class="col-6 col-md-3">
                         <select name="support_option" class="form-select">
-                            <option value="">Support Options</option>
+                            <option value="">Support Requested</option>
                             {% for option in support_options %}
                             <option value="{{ option.id }}"
                                 {% if request.GET.support_option == option.id|stringformat:"s" %}selected{% endif %}>
@@ -778,9 +778,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
 
     const advancedFilters = document.getElementById("advancedFilters");
-
     const filterChevron = document.getElementById("filterChevron");
-
 
     if (advancedFilters && filterChevron) {
 
@@ -807,8 +805,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
-
-
 
 <script>
 
@@ -883,16 +879,13 @@ if (applicationStatusCanvas && typeof Chart !== "undefined") {
 
         data: {
             labels: statusLabels,
-
             datasets: [{
                 data: statusCounts,
-
                 backgroundColor: [
                     "#DC9932",
-                    "#68788B",
+                    "#DC3545",
                     "#27855F"
                 ],
-
                 borderColor: "#ffffff",
                 borderWidth: 3,
                 hoverOffset: 10

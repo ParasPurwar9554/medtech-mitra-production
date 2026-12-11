@@ -212,7 +212,7 @@ class Application(TimeStampedModel):
         ]
 
     def __str__(self):
-        return f"{self.reference_no} - {self.technology_name}"
+        return f"{self.reference_no}"
 
 class SupportOption(models.Model):
     class MedTechType(models.TextChoices):
@@ -409,73 +409,48 @@ class QuantifiableDeliverableAttachment(TimeStampedModel):
     def __str__(self):
         return self.original_name 
 
-# class ApplicationDeliverableMilestone(TimeStampedModel):
-#     class Status(models.TextChoices):
-#         PENDING = "pending", "Pending"
-#         IN_PROGRESS = "in_progress", "In Progress"
-#         COMPLETED = "completed", "Completed"
-#         ON_HOLD = "on_hold", "On Hold"
-#     application_deliverable = models.ForeignKey(ApplicationQuantifiableDeliverable,on_delete=models.CASCADE,related_name="milestones",)
-
-#     milestone_template = models.ForeignKey(PartnerMilestoneTemplate,on_delete=models.SET_NULL,null=True,blank=True,related_name="tracked_milestones",)
-#     sequence = models.PositiveSmallIntegerField(default=1)
-#     title = models.CharField(max_length=255)
-#     status = models.CharField(max_length=20,choices=Status.choices,
-#         default=Status.PENDING,
-#     )
-
-#     start_date = models.DateField(null=True, blank=True)
-
-#     due_date = models.DateField(null=True, blank=True)
-
-#     completed_date = models.DateField(null=True, blank=True)
-
-#     remarks = models.TextField(blank=True)
-
-#     class Meta:
-#         ordering = ["sequence", "id"]
-
-#         constraints = [
-#             models.UniqueConstraint(
-#                 fields=[
-#                     "application_deliverable",
-#                     "sequence",
-#                 ],
-#                 name="unique_application_deliverable_milestone_sequence",
-#             )
-#         ]
-
-#     def __str__(self):
-#         return (
-#             f"{self.application_deliverable} - "
-#             f"Milestone {self.sequence}: {self.title}"
-#         )    
-
-############################ End QuantifiableDeliverable ############################# 
-
 
 class KnowledgePartnerAssignment(TimeStampedModel):
     class SupportStatus(models.TextChoices):
-        #REQUESTED = "requested", "Support Requested"
         CONNECTED = "connected", "Connected"
-        #IN_PROGRESS = "in_progress", "Support In Progress"
         COMPLETED = "completed", "Support Completed"
 
+    application_knowledge_partner = models.ForeignKey(Application, on_delete=models.CASCADE,
+                                   related_name="application_knowledgepartner_assignment",null=True,blank=True)
     trl_stage = models.ForeignKey(ApplicationTRLStage, on_delete=models.CASCADE,
                                    related_name="partner_assignments",null=True)
     partner = models.ForeignKey(KnowledgePartner, on_delete=models.PROTECT,
                                  related_name="assignments")
     date_allotted = models.DateField(null=True, blank=True)
     date_connected = models.DateField(null=True, blank=True)
-    support_requested = models.TextField(blank=True)
-    support_to_be_provided = models.TextField(blank=True)
-    support_provided = models.TextField(blank=True)
     status = models.CharField(max_length=15, choices=SupportStatus.choices,
                                default=SupportStatus.CONNECTED)
-    advisory_remarks = models.TextField(blank=True)
 
     class Meta:
         ordering = ["-date_allotted"]
 
     def __str__(self):
-        return f"{self.trl_stage} -> {self.partner.short_code}"
+        return f"{self.application_knowledge_partner} -> {self.partner.short_code}"
+
+
+class Milestone(TimeStampedModel):
+    class MilestoneStatus(models.TextChoices):
+        IN_PROGRESS = "in_progress", "In Progress"
+        CLOSED = "closed", "Completed"
+        NOTYETSTART = "notyeststart","Not Yet Started"
+
+    assignment = models.ForeignKey(KnowledgePartnerAssignment, on_delete=models.CASCADE,
+                                    related_name="milestones")
+    template = models.ForeignKey(PartnerMilestoneTemplate, null=True, blank=True,
+                                  on_delete=models.SET_NULL, related_name="+")
+    label = models.CharField(max_length=100, blank=True)
+    description = models.CharField(max_length=255, blank=True)
+    action_taken = models.TextField(blank=True)
+    status = models.CharField(max_length=15, choices=MilestoneStatus.choices,
+                               default=MilestoneStatus.IN_PROGRESS)
+    date_achieved = models.DateField(null=True, blank=True)
+    remarks = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["assignment", "id"]    
+        

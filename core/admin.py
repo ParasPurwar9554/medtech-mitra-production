@@ -13,6 +13,7 @@ from .models import (
     TACMeeting,
     KnowledgePartner,
     PartnerMilestoneTemplate,
+    Milestone,
     KnowledgePartnerAssignment,
     TRLDefinition,
     ApplicationTRLStage,
@@ -260,6 +261,21 @@ class PartnerMilestoneTemplateInline(admin.TabularInline):
     ordering = ("sequence",)
 
 
+@admin.register(PartnerMilestoneTemplate)
+class PartnerMilestoneTemplateAdmin(admin.ModelAdmin):
+    list_display = ("partner", "sequence", "description")
+    list_filter = ("partner",)
+
+@admin.register(Milestone)
+class MilestoneAdmin(admin.ModelAdmin):
+    list_display = ("assignment", "label", "description","remarks", "status", "date_achieved")
+    search_fields = (
+        "assignment__trl_stage__application__reference_no",
+        "label",
+        "description",
+        )
+    list_filter = ("status",)    
+
 # ---------------------------------------------------------------------------
 # TRL Definition Admin
 # ---------------------------------------------------------------------------
@@ -273,10 +289,10 @@ class TRLDefinitionAdmin(admin.ModelAdmin):
 
 @admin.register(KnowledgePartnerAssignment)
 class KnowledgePartnerAssignmentAdmin(admin.ModelAdmin):
-    list_display = ("trl_stage","partner","status","date_allotted","date_connected",)
+    list_display = ("application_knowledge_partner","trl_stage","partner","status","date_allotted","date_connected",)
     list_filter = ("partner","status",)
     search_fields = ("trl_stage__application__reference_no","partner__name",)
-    autocomplete_fields = ("trl_stage","partner",)
+    autocomplete_fields = ("trl_stage","partner","application_knowledge_partner")
     inlines = []
 
 # ---------------------------------------------------------------------------

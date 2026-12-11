@@ -4,9 +4,10 @@
 
 {% block content %}
 
-<div class="container-fluid px-4 py-3">
+<div class="container-fluid px-3 py-3">
+
     <!-- Messages -->
-    <div id="messageArea" class="position-fixed bottom-0 end-0 p-3" style="z-index:1080; max-width:400px;">
+    <div id="messageArea" class="position-fixed bottom-0 end-0 p-3 z-3">
 
         {% for message in messages %}
         <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow mb-2"
@@ -22,102 +23,91 @@
 
     </div>
 
-<!-- APPLICATION KPI SECTION -->
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
 
-    <!-- Total Applications -->
-    <div class="col">
-        <div class="card border-start border-4 border-primary shadow-sm h-100">
-            <div class="card-body d-flex justify-content-between align-items-center">
+    <!-- APPLICATION KPI SECTION -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
 
-                <div>
-                    <div class="small fw-semibold text-secondary mb-1">
-                        Total Applications
+        <!-- Total Applications -->
+        <div class="col">
+            <div class="card border-start border-4 border-primary shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <div class="small fw-semibold text-secondary mb-1">
+                            Total Applications
+                        </div>
+
+                        <div class="fs-3 fw-bold text-dark">
+                            {{ kpis.total_application|default:0 }}
+                        </div>
                     </div>
 
-                    <div class="fs-3 fw-bold text-dark">
-                        {{ kpis.total_application|default:0 }}
-                    </div>
+                    <i class="bi bi-files fs-2 text-primary"></i>
+
                 </div>
-
-                <i class="bi bi-files fs-2 text-primary"></i>
-
             </div>
         </div>
-    </div>
 
 
-    <!-- In Progress -->
-    <div class="col">
-        <div class="card border-start border-4 border-warning shadow-sm h-100">
-            <div class="card-body d-flex justify-content-between align-items-center">
-
-                <div>
-                    <div class="small fw-semibold text-secondary mb-1">
-                        In Progress
-                    </div>
-
-                    <div class="fs-3 fw-bold text-dark">
-                        {{ kpis.in_progress|default:0 }}
-                    </div>
+       <!-- In Progress -->
+<div class="col">
+    <div class="card border-start border-4 shadow-sm h-100" style="border-color: #DC9932 !important;">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small fw-semibold text-secondary mb-1">
+                    In Progress
                 </div>
-
-                <i class="bi bi-hourglass-split fs-2 text-warning"></i>
-
+                <div class="fs-3 fw-bold text-dark">
+                    {{ kpis.in_progress|default:0 }}
+                </div>
             </div>
+            <i class="bi bi-hourglass-split fs-2" style="color: #DC9932;"></i>
         </div>
     </div>
-
-    <!-- Closed -->
-    <div class="col">
-        <div class="card border-start border-4 border-secondary shadow-sm h-100">
-            <div class="card-body d-flex justify-content-between align-items-center">
-
-                <div>
-                    <div class="small fw-semibold text-secondary mb-1">
-                        Closed
-                    </div>
-
-                    <div class="fs-3 fw-bold text-dark">
-                        {{ kpis.closed|default:0 }}
-                    </div>
-                </div>
-
-                <i class="bi bi-x-circle fs-2 text-secondary"></i>
-
-            </div>
-        </div>
-    </div>
-
-    <!-- Completed -->
-    <div class="col">
-        <div class="card border-start border-4 border-success shadow-sm h-100">
-            <div class="card-body d-flex justify-content-between align-items-center">
-
-                <div>
-                    <div class="small fw-semibold text-secondary mb-1">
-                        Completed
-                    </div>
-
-                    <div class="fs-3 fw-bold text-dark">
-                        {{ kpis.completed|default:0 }}
-                    </div>
-                </div>
-
-                <i class="bi bi-check-circle fs-2 text-success"></i>
-
-            </div>
-        </div>
-    </div>
-
 </div>
+
+<!-- Closed -->
+<div class="col">
+    <div class="card border-start border-4 shadow-sm h-100" style="border-color:#DC3545 !important;">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small fw-semibold text-secondary mb-1">
+                    Closed
+                </div>
+                <div class="fs-3 fw-bold text-dark">
+                    {{ kpis.closed|default:0 }}
+                </div>
+            </div>
+            <i class="bi bi-x-circle fs-2" style="color: #DC3545;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Completed -->
+<div class="col">
+    <div class="card border-start border-4 shadow-sm h-100" style="border-color: #27855F !important;">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small fw-semibold text-secondary mb-1">
+                    Completed
+                </div>
+                <div class="fs-3 fw-bold text-dark">
+                    {{ kpis.completed|default:0 }}
+                </div>
+            </div>
+            <i class="bi bi-check-circle fs-2" style="color: #27855F;"></i>
+        </div>
+    </div>
+</div>
+
+    </div>
 
 
     <!-- MedTech Category Tabs -->
     <div class="card shadow-sm mb-4">
         <div class="card-body p-3">
 
-            <ul class="nav nav-pills nav-fill gap-2">
+            <ul class="nav nav-pills nav-fill gap-2 flex-wrap">
 
                 {% for tab in medtech_tabs %}
                 <li class="nav-item">
@@ -146,147 +136,158 @@
         </div>
     </div>
 
+
     <!-- Applications List -->
     <div class="card shadow-sm mb-4">
-    
+
+        <!-- Card Header -->
         <div class="card-header bg-light py-3">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-        <div class="fw-semibold">
-            <i class="fas fa-table me-2 text-primary"></i>
-            Applications List
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div class="fw-semibold">
+                    <i class="fas fa-table me-2 text-primary"></i>
+                    Applications List
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <span class="badge text-bg-primary">
+                        {{ applications.paginator.count }} Applications
+                    </span>
+
+                    {% if request.user.is_superuser %}
+                    <a href="{% url 'dashboard:export_applications' %}?{{ request.GET.urlencode }}"
+                        class="btn btn-success btn-sm">
+
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+                        Export
+
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="d-flex align-items-center gap-2">
-
-            <span class="badge text-bg-primary">
-                {{ applications.paginator.count }} Applications
-            </span>
-
-           {% if request.user.is_superuser %}
-                <a href="{% url 'dashboard:export_applications' %}?{{ request.GET.urlencode }}"
-                 class="btn btn-success btn-sm">
-                 <i class="bi bi-file-earmark-excel me-1"></i>
-                Export
-                </a>
-            {% endif %}
-
-        </div>
-
-    </div>
-</div>
 
         <!-- Card Body -->
         <div class="card-body p-0">
 
-            <form method="GET" class="card card-body m-3 p-3">
+            <!-- Filters -->
+            <form method="GET" class="card card-body m-3">
 
                 <input type="hidden" name="medtech_type" value="{{ selected_medtech_type }}">
 
-                <div class="row g-2 align-items-center flex-nowrap">
+                <div class="row g-3 align-items-end">
 
                     <!-- Search -->
-                    <div class="col" style="min-width: 220px;">
+                    <div class="col-12 col-md-6 col-xl-4">
                         <input type="text" name="q" class="form-control"
-                            placeholder="Search Reference, Technology or Applicant..." value="{{ search_query }}">
+                            placeholder="Reference, Technology or Applicant..." value="{{ search_query }}">
+
                     </div>
 
+
                     <!-- Sub Category -->
-                    <div class="col" style="min-width: 145px;">
+                    <div class="col-12 col-sm-6 col-xl-2">
                         <select name="subtype" class="form-select">
-                            <option value="">Search By Sub Categories</option>
+
+                            <option value="">Sub Categories</option>
+
                             {% for value, label in subtype_choices %}
                             <option value="{{ value }}" {% if selected_subtype == value %}selected{% endif %}>
                                 {{ label }}
                             </option>
                             {% endfor %}
+
                         </select>
+
                     </div>
 
+
                     <!-- Risk Classification -->
-                    <div class="col" style="min-width: 145px;">
+                    <div class="col-12 col-sm-6 col-xl-2">
                         <select name="risk_classification" class="form-select">
-                            <option value="">Search By Class</option>
+
+                            <option value="">Classification</option>
+
                             {% for value, label in risk_classification_choices %}
                             <option value="{{ value }}" {% if selected_risk_classification == value %}selected{% endif %}>
                                 {{ label }}
                             </option>
                             {% endfor %}
+
                         </select>
+
                     </div>
 
+
                     <!-- Support Requested -->
-                    <div class="col" style="min-width: 165px;">
+                    <div class="col-12 col-sm-6 col-xl-2">
                         <select name="support_option" class="form-select">
+
                             <option value="">Support Requested</option>
+
                             {% for option in support_options %}
                             <option value="{{ option.id }}" {% if selected_support_option == option.id|stringformat:"s" %}
                                 selected {% endif %}>
                                 {{ option.name }}
                             </option>
                             {% endfor %}
+
                         </select>
+
                     </div>
 
-                    <!-- Deliverables -->
-                    <div class="col" style="min-width: 165px;">
-                        <select name="deliverable" class="form-select">
-                            <option value="">Deliverables</option>
-                            {% for item in quantifiable_deliverables %}
-                            <option value="{{ item.id }}" {% if selected_deliverable == item.id|stringformat:"s"%}
-                                selected {% endif %}>
-                                {{ item.deliverable }}
-                            </option>
-                            {% endfor %}
-                        </select>
+
+                    <!-- Search and Reset Buttons -->
+                    <div class="col-12 col-sm-6 col-xl-2">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                                <i class="bi bi-search me-1"></i>
+                            </button>
+
+                            <a href="?medtech_type={{ selected_medtech_type }}"
+                                class="btn btn-outline-secondary btn-sm flex-fill">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+
+                        </div>
+
                     </div>
 
-                    <!-- Buttons -->
-                    <div class="col-auto d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search"></i> Search
-                        </button>
-                        <a href="?medtech_type={{ selected_medtech_type }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-counterclockwise"></i> Reset
-                        </a>
-                    </div>
                 </div>
+
             </form>
 
+            <!-- Applications Table -->
             <div class="table-responsive">
-                <table class="table table-hover table-striped align-top mb-0" style="table-layout:fixed; width:100%;">
 
-                    <!-- Column Widths -->
-                    <colgroup>
-                        <col style="width:4%">
-                        <col style="width:13%">
-                        <col style="width:14%">
-                        <col style="width:8%">
-                        <col style="width:7%">
-                        <col style="width:9%">
-                        <!-- <col style="width:7%"> -->
-                        <col style="width:15%">
-                        <col style="width:15%">
-                        <col style="width:8%">
-                        <col style="width:8%">
-                    </colgroup>
+                <table class="table table-hover table-striped table-sm align-top mb-0">
 
                     <!-- Table Header -->
                     <thead class="table-light">
+
                         <tr class="small">
-                            <th>S.N.</th>
-                            <th>Reference</th>
-                            <th>Technology / Applicant</th>
-                            <th>Category</th>
-                            <th>Class</th>
-                            <th>TAC</th>
-                            <!-- <th>Innovation Stage</th> -->
-                            <th>Support Requested</th>
-                            <th>Deliverables</th>
-                            <th>Knowledge Partner</th>
-                            <th>Status</th>
+
+                            <th scope="col">S.N</th>
+                            <th scope="col"  width="150">Ref. No</th>
+                            <th scope="col">Technology</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Class</th>
+                            <th scope="col">TAC</th>
+                            <th scope="col">Support Requested</th>
+                            <th scope="col">Knowledge Partner</th>
+                            <th scope="col">Deliverables</th>
+                            <th scope="col">Status</th>
+
                         </tr>
+
                     </thead>
+
 
                     <!-- Table Body -->
                     <tbody>
@@ -295,185 +296,254 @@
 
                         <tr class="align-top">
 
-                            <!-- S.N. -->
-                            <td class="small align-top py-3">
+                            <!-- S.N -->
+                            <td class="small text-nowrap py-3">
                                 {{ applications.start_index|add:forloop.counter0 }}
                             </td>
 
-                            <!-- Reference / Received -->
-                            <td class="text-break align-top py-3">
 
-                                <div class="fw-semibold font-monospace small">
+                            <!-- Reference Number -->
+                            <td class="py-3">
+
+                                <div class="fw-semibold font-monospace small text-break">
+
                                     <a href="{% url 'dashboard:application_detail' app.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
                                         class="text-primary text-decoration-none"
-                                        title="Click to view application details" onclick="event.stopPropagation();">
+                                        title="Click to view application details">
+
                                         {{ app.reference_no }}
+
                                     </a>
+
                                 </div>
 
-                                <div class="small text-muted">
+                                <div class="small text-muted text-nowrap">
                                     {{ app.date_received|date:"d M Y"|default:"—" }}
                                 </div>
 
                             </td>
 
-                            <!-- Technology / Applicant -->
-                            <td class="text-break align-top py-3">
 
-                                <div class="fw-semibold small" title="{{app.technology_name}}">
-                                     {{ app.technology_name|truncatechars:20 }}
+                            <!-- Technology / Applicant -->
+                            <td class="py-3">
+
+                                <div class="fw-semibold small text-break" title="{{ app.technology_name }}">
+
+                                    {{ app.technology_name|truncatechars:20 }}
+
                                 </div>
 
-                                <div class="small text-muted mt-1" title="">
+                                <div class="small text-muted mt-1 text-break"
+                                    title="{{ app.applicant.name|default:'—' }}">
+
                                     {{ app.applicant.name|default:"—" }}
+
                                 </div>
 
                             </td>
+
 
                             <!-- Category -->
-                            <td class="small align-top py-3" title="{{ app.get_medtech_type_display|default:'—' }}">
+                            <td class="small py-3" title="{{ app.get_medtech_type_display|default:'—' }}">
+
                                 {{ app.get_medtech_type_display|default:"—"|truncatechars:15 }}
+
                             </td>
-                            <td class="align-top py-3">
+
+
+                            <!-- Risk Classification -->
+                            <td class="py-3">
+
                                 {% if app.risk_classification == "A" %}
-                                <span class="badge bg-success">Class A</span>
+
+                                <span class="badge text-bg-success">
+                                    Class A
+                                </span>
+
                                 {% elif app.risk_classification == "B" %}
-                                <span class="badge bg-info text-dark">Class B</span>
+
+                                <span class="badge text-bg-info">
+                                    Class B
+                                </span>
+
                                 {% elif app.risk_classification == "C" %}
-                                <span class="badge bg-warning text-dark">Class C</span>
+
+                                <span class="badge text-bg-warning">
+                                    Class C
+                                </span>
+
                                 {% elif app.risk_classification == "D" %}
-                                <span class="badge bg-danger">Class D</span>
+
+                                <span class="badge text-bg-danger">
+                                    Class D
+                                </span>
+
                                 {% else %}
-                                <span class="">NA</span>
+
+                                <span class="text-muted small">NA</span>
+
                                 {% endif %}
+
                             </td>
+
 
                             <!-- TAC Reference Number -->
-                            <td class="align-top py-3">
+                            <td class="py-3">
+
                                 {% for tac in app.tac_meetings.all %}
 
-                                <div class="small fw-semibold mb-2">
+                                <div class="small fw-semibold mb-2 text-break">
                                     {{ tac.meeting_ref_no|default:"—" }}
                                 </div>
 
                                 {% empty %}
 
-                                <span class="text-muted small">
-                                    —
-                                </span>
+                                <span class="text-muted small">—</span>
 
                                 {% endfor %}
+
                             </td>
 
-                            <!-- Last TRL Stage -->
-                            <!-- <td class="align-top py-3">
-                                {% with last_stage=app.trl_stages.all|first %}
-
-                                {% if last_stage %}
-                                <div class="small fw-semibold">
-                                    {{ last_stage.trl.name }}
-                                </div>
-                                {% else %}
-                                <span class="text-muted small">—</span>
-                                {% endif %}
-
-                                {% endwith %}
-                            </td> -->
 
                             <!-- Support Options -->
-                            <td class="align-top py-3">
+                            <td class="py-3">
+
                                 {% for support in app.application_supports.all %}
 
-                                <span class="badge d-block text-start text-wrap mb-2
-                                    {% if forloop.counter == 1 %}text-bg-primary
-                                    {% elif forloop.counter == 2 %}text-bg-warning
-                                    {% elif forloop.counter == 3 %}text-bg-info
-                                    {% else %}text-bg-secondary{% endif %}">
+                                <span
+                                    class="badge d-block text-start text-wrap mb-2
+                                        {% cycle 'text-bg-primary' 'text-bg-info' 'text-bg-secondary' 'text-bg-dark' 'text-bg-success' %}">
+
                                     {{ support.support_option.name }}
+
                                 </span>
 
                                 {% empty %}
-                                <span class="text-muted small">No support assigned</span>
+
+                                <span class="text-muted small">
+                                    No support assigned
+                                </span>
+
                                 {% endfor %}
+
                             </td>
 
+
+                            <!-- Knowledge Partner -->
+                            <td class="py-3">
+
+                                {% for assignment in app.knowledge_partner_assignments %}
+
+                                <div class="mb-1">
+
+                                    <span class="badge bg-primary-subtle text-primary text-wrap text-start">
+
+                                        {{ assignment.partner.name }}
+
+                                    </span>
+
+                                </div>
+
+                                {% empty %}
+
+                                <span class="text-muted small">
+                                    Not Assigned
+                                </span>
+
+                                {% endfor %}
+
+                            </td>
+
+
                             <!-- Quantifiable Deliverables -->
-                            <td class="align-top py-3">
+                            <td class="py-3">
+
                                 {% for item in app.quantifiable_deliverables.all %}
 
                                 <div class="mb-2">
+
                                     <span class="badge d-block text-start text-wrap
-                                        {% if item.status == 'pending' %}text-bg-info
-                                        {% elif item.status == 'in_progress' %}text-bg-warning
-                                        {% elif item.status == 'completed' %}text-bg-success
-                                        {% else %}text-bg-secondary{% endif %}">
+                                            {% if item.status == 'pending' %}
+                                                text-bg-danger
+                                            {% elif item.status == 'in_progress' %}
+                                                text-bg-warning
+                                            {% elif item.status == 'completed' %}
+                                                text-bg-success
+                                            {% else %}
+                                                text-bg-secondary
+                                            {% endif %}">
 
                                         <a href="{% url 'dashboard:deliverable_detail' item.pk %}"
-                                            rel="noopener noreferrer" class="text-decoration-none text-dark"
-                                            title="Click to view deliverable details and manage attachments"
-                                            onclick="event.stopPropagation();">
+                                            class="text-decoration-none text-reset"
+                                            title="Click to view deliverable details and manage attachments">
 
                                             {{ item.quantifiable_deliverable.deliverable }}
 
                                         </a>
+
                                     </span>
+
                                 </div>
 
                                 {% empty %}
+
                                 <span class="text-muted small">—</span>
+
                                 {% endfor %}
+
                             </td>
 
-                            <!-- Knowledge Partner -->
-
-                            <td class="align-top py-3">
-                                {% for item in app.quantifiable_deliverables.all %}
-
-                                <div class="mb-2">
-                                    <span class="badge d-block text-start text-wrap
-                                        {% if item.status == 'pending' %}text-bg-info
-                                        {% elif item.status == 'in_progress' %}text-bg-warning
-                                        {% elif item.status == 'completed' %}text-bg-success
-                                        {% else %}text-bg-secondary{% endif %}">
-                                        {% if item.knowledge_partner %}
-                                        {{ item.knowledge_partner.short_code }}
-                                        {% else %}
-                                        Not assigned
-                                        {% endif %}
-                                    </span>
-                                </div>
-
-                                {% empty %}
-                                <span class="text-muted small">—</span>
-                                {% endfor %}
-                            </td>
 
                             <!-- Deliverable Status -->
-                            <td class="align-top py-3">
+                            <td class="py-3">
+
                                 {% for item in app.quantifiable_deliverables.all %}
 
                                 <div class="mb-2">
+
                                     {% if item.status == "pending" %}
-                                    <span class="badge text-bg-info">Pending</span>
+
+                                    <span class="badge text-bg-danger">
+                                        Pending
+                                    </span>
 
                                     {% elif item.status == "in_progress" %}
-                                    <span class="badge text-bg-warning">In Progress</span>
+
+                                    <span class="badge text-bg-warning">
+                                        In Progress
+                                    </span>
 
                                     {% elif item.status == "completed" %}
-                                    <span class="badge text-bg-success">Completed</span>
+
+                                    <span class="badge text-bg-success">
+                                        Completed
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="badge text-bg-secondary">
+                                        —
+                                    </span>
+
                                     {% endif %}
+
                                 </div>
 
                                 {% empty %}
+
                                 <span class="text-muted small">—</span>
+
                                 {% endfor %}
+
                             </td>
 
                         </tr>
 
+
                         {% empty %}
 
                         <tr>
+
                             <td colspan="10" class="text-center text-muted py-5">
 
                                 <i class="fas fa-folder-open fa-2x mb-2 d-block"></i>
@@ -481,6 +551,7 @@
                                 No applications match the selected filters.
 
                             </td>
+
                         </tr>
 
                         {% endfor %}
@@ -492,6 +563,7 @@
             </div>
 
         </div>
+
 
         <!-- Pagination -->
         <div class="card-footer bg-white">
@@ -525,17 +597,25 @@
                         {% if applications.has_previous %}
 
                         <li class="page-item">
+
                             <a class="page-link"
                                 href="?{% if active_filters %}{{ active_filters.urlencode }}&{% endif %}page=1">
+
                                 First
+
                             </a>
+
                         </li>
 
                         <li class="page-item">
+
                             <a class="page-link"
                                 href="?{% if active_filters %}{{ active_filters.urlencode }}&{% endif %}page={{ applications.previous_page_number }}">
+
                                 Previous
+
                             </a>
+
                         </li>
 
                         {% else %}
@@ -550,29 +630,43 @@
 
                         {% endif %}
 
+
                         <!-- Current Page -->
                         <li class="page-item active">
+
                             <span class="page-link">
+
                                 {{ applications.number }} /
                                 {{ applications.paginator.num_pages }}
+
                             </span>
+
                         </li>
+
 
                         <!-- Next and Last -->
                         {% if applications.has_next %}
 
                         <li class="page-item">
+
                             <a class="page-link"
                                 href="?{% if active_filters %}{{ active_filters.urlencode }}&{% endif %}page={{ applications.next_page_number }}">
+
                                 Next
+
                             </a>
+
                         </li>
 
                         <li class="page-item">
+
                             <a class="page-link"
                                 href="?{% if active_filters %}{{ active_filters.urlencode }}&{% endif %}page={{ applications.paginator.num_pages }}">
+
                                 Last
+
                             </a>
+
                         </li>
 
                         {% else %}
@@ -593,14 +687,11 @@
 
                 {% endif %}
 
-
             </div>
 
         </div>
 
     </div>
-
-
 
 </div>
 
@@ -610,12 +701,14 @@
 {% block extra_js %}
 
 <script>
+
     // Enable Bootstrap tooltips
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
         new bootstrap.Tooltip(el);
     });
 
-    // Automatically dismiss messages
+
+    // Automatically dismiss messages after 3 seconds
     document.querySelectorAll('.alert').forEach(function (alertEl) {
 
         setTimeout(function () {
@@ -627,6 +720,7 @@
         }, 3000);
 
     });
+
 </script>
 
 {% endblock %}

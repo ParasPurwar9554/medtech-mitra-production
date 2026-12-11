@@ -273,18 +273,20 @@
       {% for support in application.application_supports.all %}
         <div class="border-bottom pb-3 mb-3">
           <div class="d-flex justify-content-between align-items-start gap-2">
-            <strong class="small">{{ support.support_option.name|default:"Support option" }}</strong>
+              <strong class="small">{{ support.support_option.name|default:"Support option" }}</strong>
 
-            {% if support.status == "pending" %}
-              <span class="badge text-bg-secondary">Pending</span>
-            {% elif support.status == "in_progress" %}
-              <span class="badge text-bg-warning">In Progress</span>
-            {% elif support.status == "completed" %}
-              <span class="badge text-bg-success">Completed</span>
-            {% else %}
-              <span class="badge text-bg-light text-dark">{{ support.get_status_display|default:support.status|default:"—" }}</span>
-            {% endif %}
-          </div>
+              <!-- {% if support.status == "pending" %}
+                  <span class="badge text-bg-danger">Pending</span>
+              {% elif support.status == "in_progress" %}
+                  <span class="badge text-bg-warning">In Progress</span>
+              {% elif support.status == "completed" %}
+                  <span class="badge text-bg-success">Completed</span>
+              {% else %}
+                  <span class="badge text-bg-secondary">
+                      {{ support.get_status_display|default:support.status|default:"—" }}
+                  </span>
+              {% endif %} -->
+        </div>
         </div>
       {% empty %}
         <p class="text-muted small mb-0">No support requested.</p>
@@ -302,19 +304,21 @@
       <div class="card-body">
         {% for item in application.quantifiable_deliverables.all %}
           <div class="border rounded p-3 mb-3">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <strong>{{ item.quantifiable_deliverable.deliverable|default:"—" }}</strong>
+           <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+    <strong>{{ item.quantifiable_deliverable.deliverable|default:"—" }}</strong>
 
-              {% if item.status == "pending" %}
-                <span class="badge text-bg-secondary">Pending</span>
-              {% elif item.status == "in_progress" %}
-                <span class="badge text-bg-warning">In Progress</span>
-              {% elif item.status == "completed" %}
-                <span class="badge text-bg-success">Completed</span>
-              {% else %}
-                <span class="badge text-bg-light text-dark">{{ item.get_status_display|default:item.status|default:"—" }}</span>
-              {% endif %}
-            </div>
+    {% if item.status == "pending" %}
+        <span class="badge rounded-pill text-bg-danger">Pending</span>
+    {% elif item.status == "in_progress" %}
+        <span class="badge rounded-pill text-bg-warning">In Progress</span>
+    {% elif item.status == "completed" %}
+        <span class="badge rounded-pill text-bg-success">Completed</span>
+    {% else %}
+        <span class="badge rounded-pill text-bg-secondary">
+            {{ item.get_status_display|default:item.status|default:"—" }}
+        </span>
+    {% endif %}
+</div>
 
             <!-- <div class="small mb-2">
               <strong class="text-muted">TRL Stage:</strong>
